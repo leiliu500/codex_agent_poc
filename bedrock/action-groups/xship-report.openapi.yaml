@@ -1,0 +1,250 @@
+openapi: 3.0.0
+info:
+  title: XShip Report Agent Action Group
+  version: 1.0.0
+  description: Operations for XShip report use cases.
+paths:
+  /xship/report/institution:
+    post:
+      operationId: XShipInstitution
+      summary: Generate XShip institution report
+      description: Generate XShip institution report data for the requested period and scope.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Reporting period.
+                institutionId:
+                  type: string
+                  description: Institution filter.
+                filters:
+                  type: object
+                  description: Additional report filters.
+      responses:
+        "200":
+          description: XShip institution report result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/report/waiver:
+    post:
+      operationId: XshipWaiver
+      summary: Generate XShip waiver report
+      description: Generate XShip waiver report data for the requested period and scope.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Reporting period.
+                institutionId:
+                  type: string
+                  description: Institution filter.
+                filters:
+                  type: object
+                  description: Additional waiver filters.
+      responses:
+        "200":
+          description: XShip waiver report result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/report/fee-detail:
+    post:
+      operationId: XShipFeeDetail
+      summary: Generate XShip fee detail report
+      description: Generate detailed XShip fee report data.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Reporting period.
+                institutionId:
+                  type: string
+                  description: Institution filter.
+                filters:
+                  type: object
+                  description: Additional fee filters.
+      responses:
+        "200":
+          description: XShip fee detail result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/report/fee-summary:
+    post:
+      operationId: XShipFeeSummary
+      summary: Generate XShip fee summary report
+      description: Generate summarized XShip fee report data.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Reporting period.
+                institutionId:
+                  type: string
+                  description: Institution filter.
+                filters:
+                  type: object
+                  description: Additional fee filters.
+      responses:
+        "200":
+          description: XShip fee summary result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/report/fee:
+    post:
+      operationId: XShipFee
+      summary: Generate combined XShip fee report
+      description: Generate combined XShip fee report data by composing detail and summary results.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Reporting period.
+                institutionId:
+                  type: string
+                  description: Institution filter.
+                filters:
+                  type: object
+                  description: Additional fee filters.
+      responses:
+        "200":
+          description: Combined XShip fee result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  componentResults:
+                    type: array
+                    items:
+                      type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/report/current-quarter:
+    post:
+      operationId: currentQuarter
+      summary: Resolve current quarter report
+      description: Resolve the current quarter reporting period and return quarter-sensitive XShip report data.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                institutionId:
+                  type: string
+                  description: Institution filter.
+                filters:
+                  type: object
+                  description: Additional report filters.
+      responses:
+        "200":
+          description: Current quarter report result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quarter:
+                    type: string
+                    description: Resolved current reporting quarter.
+                  data:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string

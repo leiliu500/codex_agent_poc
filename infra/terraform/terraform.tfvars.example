@@ -1,0 +1,19 @@
+aws_region   = "us-west-2"
+project_name = "bedrock-agentic-reporting"
+environment  = "dev"
+
+bedrock_agent_foundation_model = "anthropic.claude-3-5-sonnet-20241022-v2:0"
+
+domain_api_base_urls = {
+  edd            = "https://edd-api.example.com"
+  xship_report   = "https://xship-report-api.example.com"
+  xship_download = "https://xship-download-api.example.com"
+  relationship   = "https://relationship-api.example.com"
+}
+
+report_callback_url = ""
+allow_simulated_api = false
+
+tags = {
+  Owner = "reporting-platform"
+}

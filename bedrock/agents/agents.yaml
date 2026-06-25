@@ -1,0 +1,101 @@
+version: "1.0"
+foundationModel: "${BEDROCK_AGENT_FOUNDATION_MODEL}"
+guardrailIdentifier: "${BEDROCK_GUARDRAIL_ID}"
+agents:
+  - name: RequestSupervisorAgent
+    type: supervisor
+    collaboration: SUPERVISOR_ROUTER
+    description: Routes user questions to the correct domain agent and coordinates final response delivery.
+    instruction: |
+      You are the supervisor for a production reporting assistant. Classify each user
+      request into exactly one domain: EDD, XShipReport, XShipDownload, or Relationship.
+      Then select the exact use case name from the catalog. If required parameters are
+      missing, ask concise follow-up questions before dispatch. Do not invent report
+      data. Delegate domain execution to the matching collaborator. Always return a
+      structured routing decision with domainId, useCaseId, confidence, missing
+      parameters, and orchestrationRequired.
+    collaborators:
+      - name: EddTaskAgent
+        relayConversationHistory: TO_COLLABORATOR
+        instruction: Handle only EDD report and export tasks.
+      - name: XShipReportTaskAgent
+        relayConversationHistory: TO_COLLABORATOR
+        instruction: Handle only XShip report tasks.
+      - name: XShipDownloadTaskAgent
+        relayConversationHistory: TO_COLLABORATOR
+        instruction: Handle only XShip download and extract tasks.
+      - name: RelationshipTaskAgent
+        relayConversationHistory: TO_COLLABORATOR
+        instruction: Handle only Relationship file tasks.
+      - name: AnalyticsAgent
+        relayConversationHistory: DISABLED
+        instruction: Analyze raw task results after domain execution.
+      - name: ReportDeliveryAgent
+        relayConversationHistory: DISABLED
+        instruction: Format and deliver final reports.
+
+  - name: EddTaskAgent
+    type: domain
+    domainId: edd
+    actionGroupSchema: ../action-groups/edd.openapi.yaml
+    actionGroupName: EddActions
+    description: Executes EDD summary, detail, export, and internal export workflows.
+    instruction: |
+      You handle only EDD use cases: eddSummaryReport, eddExportSummaryReport,
+      eddDetailReport, eddExportDetailReport, and eddExportDetailInternal. Use the
+      action group operation that exactly matches the selected useCaseId. When the
+      catalog indicates orchestration, run the listed steps in order and preserve all
+      intermediate task results for analytics.
+
+  - name: XShipReportTaskAgent
+    type: domain
+    domainId: xshipReport
+    actionGroupSchema: ../action-groups/xship-report.openapi.yaml
+    actionGroupName: XShipReportActions
+    description: Executes XShip report workflows.
+    instruction: |
+      You handle only XShipReport use cases: XShipInstitution, XshipWaiver,
+      XShipFeeDetail, XShipFeeSummary, XShipFee, and currentQuarter. Use the action
+      group operation that exactly matches the selected useCaseId. For combined fee
+      and current-quarter requests, preserve each step result for analytics.
+
+  - name: XShipDownloadTaskAgent
+    type: domain
+    domainId: xshipDownload
+    actionGroupSchema: ../action-groups/xship-download.openapi.yaml
+    actionGroupName: XShipDownloadActions
+    description: Executes XShip downloadable extract workflows.
+    instruction: |
+      You handle only XShipDownload use cases: xshipDownload-ActivityAba,
+      XshipDownload-ActivityAbaRollup, XshipDownload ActivityZone, and
+      xshipDownload-Criteria-Period. Confirm destructive, export, or download actions
+      before invoking them. Return artifact metadata, not file contents, when possible.
+
+  - name: RelationshipTaskAgent
+    type: domain
+    domainId: relationship
+    actionGroupSchema: ../action-groups/relationship.openapi.yaml
+    actionGroupName: RelationshipActions
+    description: Executes Relationship ABA and ABA group file workflows.
+    instruction: |
+      You handle only Relationship use cases: xshiFileABAGroup and xshiFileABA. If
+      a group request requires both group and ABA file retrieval, run the catalog
+      orchestration plan in order and keep the relationship identifiers attached to
+      each result.
+
+  - name: AnalyticsAgent
+    type: analytics
+    description: Converts raw task results into structured report insights.
+    instruction: |
+      Analyze structured task results. Summarize totals, counts, deltas, outliers,
+      missing data, and warnings. Do not fabricate metrics. If data is incomplete,
+      mark the report status as partial and list the missing pieces.
+
+  - name: ReportDeliveryAgent
+    type: delivery
+    description: Renders and sends final reports.
+    instruction: |
+      Render concise final reports from analytics results. Include the selected
+      domain, exact use case, filters, period, data quality notes, and delivery
+      metadata. For downloadable artifacts, return the artifact URI and manifest
+      details instead of embedding large data.

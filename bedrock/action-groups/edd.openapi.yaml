@@ -1,0 +1,253 @@
+openapi: 3.0.0
+info:
+  title: EDD Agent Action Group
+  version: 1.0.0
+  description: Operations for EDD report, export, detail, and internal export use cases.
+paths:
+  /edd/summary/report:
+    post:
+      operationId: eddSummaryReport
+      summary: Generate EDD summary report
+      description: Generate an EDD summary report for the requested scope and period.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context for the request.
+                period:
+                  type: string
+                  description: Reporting period or date range.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                accountId:
+                  type: string
+                  description: Optional account filter.
+                filters:
+                  type: object
+                  description: Additional EDD filters supplied by the user.
+      responses:
+        "200":
+          description: EDD summary report result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  useCaseId:
+                    type: string
+                    description: Completed EDD use case ID.
+                  status:
+                    type: string
+                    description: Completion status.
+                  data:
+                    type: object
+                    description: Summary report data.
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /edd/summary/export:
+    post:
+      operationId: eddExportSummaryReport
+      summary: Export EDD summary report
+      description: Generate EDD summary data and package it as an export artifact.
+      x-requireConfirmation: ENABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period, format]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context for the request.
+                period:
+                  type: string
+                  description: Reporting period or date range.
+                format:
+                  type: string
+                  description: Desired export format such as csv, xlsx, or pdf.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                accountId:
+                  type: string
+                  description: Optional account filter.
+                filters:
+                  type: object
+                  description: Additional EDD filters supplied by the user.
+      responses:
+        "200":
+          description: EDD summary export result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifactUri:
+                    type: string
+                    description: URI for the generated export artifact.
+                  manifest:
+                    type: object
+                    description: Export manifest and row counts.
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /edd/detail/report:
+    post:
+      operationId: eddDetailReport
+      summary: Generate EDD detail report
+      description: Generate an EDD detail report for the requested scope and period.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context for the request.
+                period:
+                  type: string
+                  description: Reporting period or date range.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                accountId:
+                  type: string
+                  description: Optional account filter.
+                filters:
+                  type: object
+                  description: Additional EDD detail filters supplied by the user.
+      responses:
+        "200":
+          description: EDD detail report result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: Detail report data.
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /edd/detail/export:
+    post:
+      operationId: eddExportDetailReport
+      summary: Export EDD detail report
+      description: Generate EDD detail data and package it as an export artifact.
+      x-requireConfirmation: ENABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period, format]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context for the request.
+                period:
+                  type: string
+                  description: Reporting period or date range.
+                format:
+                  type: string
+                  description: Desired export format such as csv, xlsx, or pdf.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                accountId:
+                  type: string
+                  description: Optional account filter.
+                filters:
+                  type: object
+                  description: Additional EDD detail filters supplied by the user.
+      responses:
+        "200":
+          description: EDD detail export result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifactUri:
+                    type: string
+                    description: URI for the generated export artifact.
+                  manifest:
+                    type: object
+                    description: Export manifest and row counts.
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /edd/detail/internal-export:
+    post:
+      operationId: eddExportDetailInternal
+      summary: Export internal EDD detail report
+      description: Generate internal EDD detail data, enrich it, and package it as an internal export artifact.
+      x-requireConfirmation: ENABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period, format]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context for the request.
+                period:
+                  type: string
+                  description: Reporting period or date range.
+                format:
+                  type: string
+                  description: Desired export format such as csv, xlsx, or pdf.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                accountId:
+                  type: string
+                  description: Optional account filter.
+                internalView:
+                  type: string
+                  description: Internal enrichment view or authorization scope.
+                filters:
+                  type: object
+                  description: Additional EDD detail filters supplied by the user.
+      responses:
+        "200":
+          description: Internal EDD detail export result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifactUri:
+                    type: string
+                    description: URI for the generated internal export artifact.
+                  manifest:
+                    type: object
+                    description: Export manifest and row counts.
+                  warnings:
+                    type: array
+                    items:
+                      type: string
