@@ -1,0 +1,326 @@
+{
+  "version": "1.0",
+  "domains": [
+    {
+      "id": "edd",
+      "name": "EDD",
+      "agent": "EddTaskAgent",
+      "description": "EDD reporting and export workflows.",
+      "useCases": [
+        {
+          "id": "eddSummaryReport",
+          "name": "eddSummaryReport",
+          "description": "Generate an EDD summary report for the requested scope and period.",
+          "keywords": ["edd", "summary", "summary report"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "accountId", "format", "filters"],
+          "operationId": "eddSummaryReport",
+          "apiPath": "/edd/summary/report",
+          "method": "POST",
+          "analyticsProfile": "summary",
+          "reportTemplate": "edd-summary",
+          "orchestration": {
+            "required": false,
+            "steps": ["eddSummaryReport"]
+          }
+        },
+        {
+          "id": "eddExportSummaryReport",
+          "name": "eddExportSummaryReport",
+          "description": "Generate EDD summary data and package it as an exportable report artifact.",
+          "keywords": ["edd", "export", "summary", "summary export"],
+          "requiredParameters": ["requester", "period", "format"],
+          "optionalParameters": ["institutionId", "accountId", "filters"],
+          "operationId": "eddExportSummaryReport",
+          "apiPath": "/edd/summary/export",
+          "method": "POST",
+          "analyticsProfile": "summary-export",
+          "reportTemplate": "edd-summary-export",
+          "orchestration": {
+            "required": true,
+            "steps": ["eddSummaryReport", "eddExportSummaryReport"]
+          }
+        },
+        {
+          "id": "eddDetailReport",
+          "name": "eddDetailReport",
+          "description": "Generate an EDD detail report for the requested scope and period.",
+          "keywords": ["edd", "detail", "detail report"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "accountId", "filters"],
+          "operationId": "eddDetailReport",
+          "apiPath": "/edd/detail/report",
+          "method": "POST",
+          "analyticsProfile": "detail",
+          "reportTemplate": "edd-detail",
+          "orchestration": {
+            "required": false,
+            "steps": ["eddDetailReport"]
+          }
+        },
+        {
+          "id": "eddExportDetailReport",
+          "name": "eddExportDetailReport",
+          "description": "Generate EDD detail data and package it as an exportable report artifact.",
+          "keywords": ["edd", "export", "detail", "detail export"],
+          "requiredParameters": ["requester", "period", "format"],
+          "optionalParameters": ["institutionId", "accountId", "filters"],
+          "operationId": "eddExportDetailReport",
+          "apiPath": "/edd/detail/export",
+          "method": "POST",
+          "analyticsProfile": "detail-export",
+          "reportTemplate": "edd-detail-export",
+          "orchestration": {
+            "required": true,
+            "steps": ["eddDetailReport", "eddExportDetailReport"]
+          }
+        },
+        {
+          "id": "eddExportDetailInternal",
+          "name": "eddExportDetailInternal",
+          "description": "Generate an internal EDD detail export with internal-only enrichment.",
+          "keywords": ["edd", "internal", "export", "detail internal"],
+          "requiredParameters": ["requester", "period", "format"],
+          "optionalParameters": ["institutionId", "accountId", "filters", "internalView"],
+          "operationId": "eddExportDetailInternal",
+          "apiPath": "/edd/detail/internal-export",
+          "method": "POST",
+          "analyticsProfile": "detail-internal-export",
+          "reportTemplate": "edd-detail-internal",
+          "orchestration": {
+            "required": true,
+            "steps": ["eddDetailReport", "eddInternalEnrichment", "eddExportDetailInternal"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "xshipReport",
+      "name": "XShipReport",
+      "agent": "XShipReportTaskAgent",
+      "description": "XShip reporting workflows.",
+      "useCases": [
+        {
+          "id": "XShipInstitution",
+          "name": "XShipInstitution",
+          "description": "Generate XShip institution report data.",
+          "keywords": ["xship", "institution", "institution report"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "XShipInstitution",
+          "apiPath": "/xship/report/institution",
+          "method": "POST",
+          "analyticsProfile": "institution",
+          "reportTemplate": "xship-institution",
+          "orchestration": {
+            "required": false,
+            "steps": ["XShipInstitution"]
+          }
+        },
+        {
+          "id": "XshipWaiver",
+          "name": "XshipWaiver",
+          "description": "Generate XShip waiver report data.",
+          "keywords": ["xship", "waiver", "waivers"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "XshipWaiver",
+          "apiPath": "/xship/report/waiver",
+          "method": "POST",
+          "analyticsProfile": "waiver",
+          "reportTemplate": "xship-waiver",
+          "orchestration": {
+            "required": false,
+            "steps": ["XshipWaiver"]
+          }
+        },
+        {
+          "id": "XShipFeeDetail",
+          "name": "XShipFeeDetail",
+          "description": "Generate detailed XShip fee data.",
+          "keywords": ["xship", "fee", "detail", "fee detail"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "XShipFeeDetail",
+          "apiPath": "/xship/report/fee-detail",
+          "method": "POST",
+          "analyticsProfile": "fee-detail",
+          "reportTemplate": "xship-fee-detail",
+          "orchestration": {
+            "required": false,
+            "steps": ["XShipFeeDetail"]
+          }
+        },
+        {
+          "id": "XShipFeeSummary",
+          "name": "XShipFeeSummary",
+          "description": "Generate summarized XShip fee data.",
+          "keywords": ["xship", "fee", "summary", "fee summary"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "XShipFeeSummary",
+          "apiPath": "/xship/report/fee-summary",
+          "method": "POST",
+          "analyticsProfile": "fee-summary",
+          "reportTemplate": "xship-fee-summary",
+          "orchestration": {
+            "required": false,
+            "steps": ["XShipFeeSummary"]
+          }
+        },
+        {
+          "id": "XShipFee",
+          "name": "XShipFee",
+          "description": "Generate a combined XShip fee report from detail and summary data.",
+          "keywords": ["xship", "fee", "fees", "combined fee"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "XShipFee",
+          "apiPath": "/xship/report/fee",
+          "method": "POST",
+          "analyticsProfile": "fee-combined",
+          "reportTemplate": "xship-fee",
+          "orchestration": {
+            "required": true,
+            "steps": ["XShipFeeDetail", "XShipFeeSummary", "XShipFee"]
+          }
+        },
+        {
+          "id": "currentQuarter",
+          "name": "currentQuarter",
+          "description": "Resolve and report on the current quarter XShip reporting period.",
+          "keywords": ["xship", "current quarter", "quarter"],
+          "requiredParameters": ["requester"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "currentQuarter",
+          "apiPath": "/xship/report/current-quarter",
+          "method": "POST",
+          "analyticsProfile": "current-quarter",
+          "reportTemplate": "xship-current-quarter",
+          "orchestration": {
+            "required": true,
+            "steps": ["currentQuarter", "XShipFeeSummary"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "xshipDownload",
+      "name": "XShipDownload",
+      "agent": "XShipDownloadTaskAgent",
+      "description": "XShip downloadable extract workflows.",
+      "useCases": [
+        {
+          "id": "xshipDownloadActivityAba",
+          "name": "xshipDownload-ActivityAba",
+          "description": "Create an XShip Activity ABA download.",
+          "keywords": ["xship", "download", "activity aba", "aba activity"],
+          "requiredParameters": ["requester", "period", "format"],
+          "optionalParameters": ["aba", "institutionId", "filters"],
+          "operationId": "xshipDownloadActivityAba",
+          "apiPath": "/xship/download/activity-aba",
+          "method": "POST",
+          "analyticsProfile": "download-manifest",
+          "reportTemplate": "xship-download-activity-aba",
+          "orchestration": {
+            "required": false,
+            "steps": ["xshipDownloadActivityAba"]
+          }
+        },
+        {
+          "id": "xshipDownloadActivityAbaRollup",
+          "name": "XshipDownload-ActivityAbaRollup",
+          "description": "Create an XShip Activity ABA rollup download.",
+          "keywords": ["xship", "download", "activity aba rollup", "rollup"],
+          "requiredParameters": ["requester", "period", "format"],
+          "optionalParameters": ["aba", "institutionId", "filters"],
+          "operationId": "xshipDownloadActivityAbaRollup",
+          "apiPath": "/xship/download/activity-aba-rollup",
+          "method": "POST",
+          "analyticsProfile": "download-rollup",
+          "reportTemplate": "xship-download-activity-aba-rollup",
+          "orchestration": {
+            "required": true,
+            "steps": ["xshipDownloadCriteriaPeriod", "xshipDownloadActivityAba", "xshipDownloadActivityAbaRollup"]
+          }
+        },
+        {
+          "id": "xshipDownloadActivityZone",
+          "name": "XshipDownload ActivityZone",
+          "description": "Create an XShip Activity Zone download.",
+          "keywords": ["xship", "download", "activity zone", "zone"],
+          "requiredParameters": ["requester", "period", "format"],
+          "optionalParameters": ["zone", "institutionId", "filters"],
+          "operationId": "xshipDownloadActivityZone",
+          "apiPath": "/xship/download/activity-zone",
+          "method": "POST",
+          "analyticsProfile": "download-manifest",
+          "reportTemplate": "xship-download-activity-zone",
+          "orchestration": {
+            "required": false,
+            "steps": ["xshipDownloadActivityZone"]
+          }
+        },
+        {
+          "id": "xshipDownloadCriteriaPeriod",
+          "name": "xshipDownload-Criteria-Period",
+          "description": "Resolve and validate XShip download criteria for a reporting period.",
+          "keywords": ["xship", "download", "criteria", "period", "criteria period"],
+          "requiredParameters": ["requester", "period"],
+          "optionalParameters": ["institutionId", "filters"],
+          "operationId": "xshipDownloadCriteriaPeriod",
+          "apiPath": "/xship/download/criteria-period",
+          "method": "POST",
+          "analyticsProfile": "criteria-period",
+          "reportTemplate": "xship-download-criteria-period",
+          "orchestration": {
+            "required": false,
+            "steps": ["xshipDownloadCriteriaPeriod"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "relationship",
+      "name": "Relationship",
+      "agent": "RelationshipTaskAgent",
+      "description": "Relationship file workflows.",
+      "useCases": [
+        {
+          "id": "xshiFileABAGroup",
+          "name": "xshiFileABAGroup",
+          "description": "Retrieve relationship file information for an ABA group.",
+          "keywords": ["relationship", "xshi", "file", "aba group", "group"],
+          "requiredParameters": ["requester"],
+          "optionalParameters": ["abaGroupId", "aba", "period", "filters"],
+          "operationId": "xshiFileABAGroup",
+          "apiPath": "/relationship/xshi-file/aba-group",
+          "method": "POST",
+          "analyticsProfile": "relationship-group",
+          "reportTemplate": "relationship-aba-group",
+          "orchestration": {
+            "required": true,
+            "steps": ["xshiFileABAGroup", "xshiFileABA"]
+          }
+        },
+        {
+          "id": "xshiFileABA",
+          "name": "xshiFileABA",
+          "description": "Retrieve relationship file information for an ABA.",
+          "keywords": ["relationship", "xshi", "file", "aba"],
+          "requiredParameters": ["requester"],
+          "optionalParameters": ["aba", "period", "filters"],
+          "operationId": "xshiFileABA",
+          "apiPath": "/relationship/xshi-file/aba",
+          "method": "POST",
+          "analyticsProfile": "relationship-aba",
+          "reportTemplate": "relationship-aba",
+          "orchestration": {
+            "required": false,
+            "steps": ["xshiFileABA"]
+          }
+        }
+      ]
+    }
+  ]
+}

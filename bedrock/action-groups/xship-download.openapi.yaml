@@ -1,0 +1,194 @@
+openapi: 3.0.0
+info:
+  title: XShip Download Agent Action Group
+  version: 1.0.0
+  description: Operations for XShip download and extract use cases.
+paths:
+  /xship/download/activity-aba:
+    post:
+      operationId: xshipDownloadActivityAba
+      summary: Create XShip Activity ABA download
+      description: Create a downloadable XShip Activity ABA extract for the requested period.
+      x-requireConfirmation: ENABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period, format]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Download period.
+                format:
+                  type: string
+                  description: Download file format.
+                aba:
+                  type: string
+                  description: Optional ABA filter.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                filters:
+                  type: object
+                  description: Additional download filters.
+      responses:
+        "200":
+          description: Activity ABA download manifest.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifactUri:
+                    type: string
+                  manifest:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/download/activity-aba-rollup:
+    post:
+      operationId: xshipDownloadActivityAbaRollup
+      summary: Create XShip Activity ABA rollup download
+      description: Validate criteria, create Activity ABA data, and package a rollup download.
+      x-requireConfirmation: ENABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period, format]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Download period.
+                format:
+                  type: string
+                  description: Download file format.
+                aba:
+                  type: string
+                  description: Optional ABA filter.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                filters:
+                  type: object
+                  description: Additional download filters.
+      responses:
+        "200":
+          description: Activity ABA rollup download manifest.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifactUri:
+                    type: string
+                  manifest:
+                    type: object
+                  componentResults:
+                    type: array
+                    items:
+                      type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/download/activity-zone:
+    post:
+      operationId: xshipDownloadActivityZone
+      summary: Create XShip Activity Zone download
+      description: Create a downloadable XShip Activity Zone extract for the requested period.
+      x-requireConfirmation: ENABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period, format]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Download period.
+                format:
+                  type: string
+                  description: Download file format.
+                zone:
+                  type: string
+                  description: Optional zone filter.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                filters:
+                  type: object
+                  description: Additional download filters.
+      responses:
+        "200":
+          description: Activity Zone download manifest.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifactUri:
+                    type: string
+                  manifest:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /xship/download/criteria-period:
+    post:
+      operationId: xshipDownloadCriteriaPeriod
+      summary: Resolve XShip download criteria period
+      description: Resolve and validate XShip download criteria for the requested period.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester, period]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                period:
+                  type: string
+                  description: Download period to validate.
+                institutionId:
+                  type: string
+                  description: Optional institution filter.
+                filters:
+                  type: object
+                  description: Additional criteria filters.
+      responses:
+        "200":
+          description: Criteria period result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  criteria:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string

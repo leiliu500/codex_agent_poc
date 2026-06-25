@@ -1,0 +1,202 @@
+{
+  "name": "UserRequestOrchestrationFlow",
+  "description": "Routes natural-language requests through a supervisor agent, domain collaborators, analytics, and report delivery.",
+  "definition": {
+    "nodes": [
+      {
+        "name": "FlowInputNode",
+        "type": "Input",
+        "outputs": [
+          {
+            "name": "document",
+            "type": "Object"
+          }
+        ],
+        "configuration": {
+          "input": {}
+        }
+      },
+      {
+        "name": "NormalizeAndRoute",
+        "type": "LambdaFunction",
+        "inputs": [
+          {
+            "name": "codeHookInput",
+            "type": "Object",
+            "expression": "$"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "functionResponse",
+            "type": "Object"
+          }
+        ],
+        "configuration": {
+          "lambdaFunction": {
+            "lambdaArn": "${RouterLambdaArn}"
+          }
+        }
+      },
+      {
+        "name": "RequestSupervisorAgent",
+        "type": "Agent",
+        "inputs": [
+          {
+            "name": "agentInputText",
+            "type": "String",
+            "expression": "$.agentPrompt"
+          },
+          {
+            "name": "sessionAttributes",
+            "type": "Object",
+            "expression": "$.sessionAttributes"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "agentResponse",
+            "type": "String"
+          }
+        ],
+        "configuration": {
+          "agent": {
+            "agentAliasArn": "${SupervisorAgentAliasArn}"
+          }
+        }
+      },
+      {
+        "name": "AnalyticsProcessor",
+        "type": "LambdaFunction",
+        "inputs": [
+          {
+            "name": "codeHookInput",
+            "type": "String",
+            "expression": "$"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "functionResponse",
+            "type": "Object"
+          }
+        ],
+        "configuration": {
+          "lambdaFunction": {
+            "lambdaArn": "${AnalyticsLambdaArn}"
+          }
+        }
+      },
+      {
+        "name": "ReportPublisher",
+        "type": "LambdaFunction",
+        "inputs": [
+          {
+            "name": "codeHookInput",
+            "type": "Object",
+            "expression": "$"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "functionResponse",
+            "type": "Object"
+          }
+        ],
+        "configuration": {
+          "lambdaFunction": {
+            "lambdaArn": "${ReportPublisherLambdaArn}"
+          }
+        }
+      },
+      {
+        "name": "FlowOutputNode",
+        "type": "Output",
+        "inputs": [
+          {
+            "name": "document",
+            "type": "Object",
+            "expression": "$"
+          }
+        ],
+        "configuration": {
+          "output": {}
+        }
+      }
+    ],
+    "connections": [
+      {
+        "name": "input_to_router",
+        "source": "FlowInputNode",
+        "target": "NormalizeAndRoute",
+        "type": "Data",
+        "configuration": {
+          "data": {
+            "sourceOutput": "document",
+            "targetInput": "codeHookInput"
+          }
+        }
+      },
+      {
+        "name": "router_to_supervisor_prompt",
+        "source": "NormalizeAndRoute",
+        "target": "RequestSupervisorAgent",
+        "type": "Data",
+        "configuration": {
+          "data": {
+            "sourceOutput": "functionResponse",
+            "targetInput": "agentInputText"
+          }
+        }
+      },
+      {
+        "name": "router_to_supervisor_session",
+        "source": "NormalizeAndRoute",
+        "target": "RequestSupervisorAgent",
+        "type": "Data",
+        "configuration": {
+          "data": {
+            "sourceOutput": "functionResponse",
+            "targetInput": "sessionAttributes"
+          }
+        }
+      },
+      {
+        "name": "supervisor_to_analytics",
+        "source": "RequestSupervisorAgent",
+        "target": "AnalyticsProcessor",
+        "type": "Data",
+        "configuration": {
+          "data": {
+            "sourceOutput": "agentResponse",
+            "targetInput": "codeHookInput"
+          }
+        }
+      },
+      {
+        "name": "analytics_to_report",
+        "source": "AnalyticsProcessor",
+        "target": "ReportPublisher",
+        "type": "Data",
+        "configuration": {
+          "data": {
+            "sourceOutput": "functionResponse",
+            "targetInput": "codeHookInput"
+          }
+        }
+      },
+      {
+        "name": "report_to_output",
+        "source": "ReportPublisher",
+        "target": "FlowOutputNode",
+        "type": "Data",
+        "configuration": {
+          "data": {
+            "sourceOutput": "functionResponse",
+            "targetInput": "document"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+openapi: 3.0.0
+info:
+  title: Relationship Agent Action Group
+  version: 1.0.0
+  description: Operations for Relationship XSHI file use cases.
+paths:
+  /relationship/xshi-file/aba-group:
+    post:
+      operationId: xshiFileABAGroup
+      summary: Retrieve XSHI file data for an ABA group
+      description: Retrieve relationship file information for an ABA group and prepare downstream ABA retrieval when needed.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                abaGroupId:
+                  type: string
+                  description: ABA group identifier.
+                aba:
+                  type: string
+                  description: ABA identifier when available.
+                period:
+                  type: string
+                  description: Optional reporting period.
+                filters:
+                  type: object
+                  description: Additional relationship filters.
+      responses:
+        "200":
+          description: ABA group relationship file result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  group:
+                    type: object
+                  relatedAbas:
+                    type: array
+                    items:
+                      type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+  /relationship/xshi-file/aba:
+    post:
+      operationId: xshiFileABA
+      summary: Retrieve XSHI file data for an ABA
+      description: Retrieve relationship file information for an ABA.
+      x-requireConfirmation: DISABLED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requester]
+              properties:
+                requester:
+                  type: object
+                  description: User and authorization context.
+                aba:
+                  type: string
+                  description: ABA identifier.
+                period:
+                  type: string
+                  description: Optional reporting period.
+                filters:
+                  type: object
+                  description: Additional relationship filters.
+      responses:
+        "200":
+          description: ABA relationship file result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  abaFile:
+                    type: object
+                  warnings:
+                    type: array
+                    items:
+                      type: string

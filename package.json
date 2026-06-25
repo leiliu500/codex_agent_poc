@@ -1,0 +1,19 @@
+{
+  "name": "bedrock-agentic-reporting-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AWS Bedrock agentic reporting system in TypeScript with Terraform deployment.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'); fs.cpSync('config','dist/config',{recursive:true});\"",
+    "test": "npm run build && node --test dist/tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
